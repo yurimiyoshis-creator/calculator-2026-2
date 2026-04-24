@@ -1,0 +1,1490 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Orçamento · Criação 2026</title>
+<style>
+  :root {
+    --bg: #000000;
+    --surface: #1c1c1e;
+    --surface-2: #2c2c2e;
+    --surface-3: #3a3a3c;
+    --separator: rgba(84, 84, 88, 0.34);
+    --label: #ffffff;
+    --label-2: rgba(235, 235, 245, 0.6);
+    --label-3: rgba(235, 235, 245, 0.3);
+    --accent: #0a84ff;
+    --green: #30d158;
+    --yellow: #ffd60a;
+    --red: #ff453a;
+    --orange: #ff9f0a;
+    --purple: #bf5af2;
+    --radius: 14px;
+    --radius-sm: 10px;
+    --radius-xs: 8px;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-font-smoothing: antialiased; }
+  html, body {
+    background: var(--bg);
+    color: var(--label);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Helvetica Neue", sans-serif;
+    min-height: 100vh;
+    font-size: 15px;
+    line-height: 1.4;
+    letter-spacing: -0.01em;
+  }
+  input, button { font-family: inherit; color: inherit; }
+  input:focus, button:focus { outline: none; }
+
+  /* HEADER */
+  header {
+    padding: 20px 24px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    border-bottom: 0.5px solid var(--separator);
+    position: sticky;
+    top: 0;
+    background: rgba(0,0,0,0.8);
+    backdrop-filter: saturate(180%) blur(20px);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    z-index: 50;
+  }
+  h1 {
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+  .subtitle {
+    font-size: 12px;
+    color: var(--label-2);
+    font-weight: 400;
+    margin-top: 2px;
+  }
+  .header-right { display: flex; align-items: center; gap: 10px; }
+  .icon-btn {
+    background: var(--surface);
+    border: none;
+    color: var(--label);
+    padding: 8px 14px;
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.15s;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .icon-btn:hover { background: var(--surface-2); }
+  .icon-btn.primary { background: var(--accent); color: #fff; }
+  .icon-btn.primary:hover { background: #0070e0; }
+
+  /* LAYOUT */
+  .wrap {
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    gap: 0;
+    min-height: calc(100vh - 73px);
+  }
+  @media (max-width: 1024px) { .wrap { grid-template-columns: 1fr; } }
+
+  .panel {
+    padding: 20px 24px;
+    max-height: calc(100vh - 73px);
+    overflow-y: auto;
+  }
+  .panel + .panel { border-left: 0.5px solid var(--separator); }
+  @media (max-width: 1024px) {
+    .panel { max-height: none; }
+    .panel + .panel { border-left: none; border-top: 0.5px solid var(--separator); }
+  }
+
+  /* SEARCH */
+  .search-bar {
+    position: sticky;
+    top: 0;
+    background: var(--bg);
+    padding-bottom: 12px;
+    z-index: 10;
+  }
+  .search-wrap {
+    position: relative;
+  }
+  .search-wrap::before {
+    content: "􀊫";
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--label-3);
+    font-size: 14px;
+    pointer-events: none;
+  }
+  .search {
+    width: 100%;
+    padding: 10px 14px 10px 36px;
+    background: var(--surface);
+    border: none;
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    color: var(--label);
+  }
+  .search::placeholder { color: var(--label-3); }
+  .search:focus { background: var(--surface-2); }
+
+  .chips {
+    display: flex;
+    gap: 6px;
+    margin-top: 10px;
+    flex-wrap: wrap;
+    overflow-x: auto;
+    padding-bottom: 4px;
+  }
+  .chip {
+    font-size: 12px;
+    font-weight: 500;
+    padding: 5px 11px;
+    border-radius: 100px;
+    background: var(--surface);
+    color: var(--label);
+    border: none;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.15s;
+  }
+  .chip:hover { background: var(--surface-2); }
+  .chip.active { background: var(--accent); color: #fff; }
+
+  /* CATEGORY SECTION */
+  .category {
+    margin-bottom: 22px;
+  }
+  .cat-title {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    color: var(--label-2);
+    margin-bottom: 8px;
+    padding: 0 4px;
+    display: flex;
+    justify-content: space-between;
+  }
+  .cat-title span:last-child { font-weight: 400; color: var(--label-3); }
+
+  .cat-list {
+    background: var(--surface);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .item {
+    display: grid;
+    grid-template-columns: 1fr auto auto auto;
+    gap: 10px;
+    align-items: center;
+    padding: 11px 14px;
+    cursor: pointer;
+    transition: background 0.1s;
+    border-bottom: 0.5px solid var(--separator);
+  }
+  .item:last-child { border-bottom: none; }
+  .item:hover { background: var(--surface-2); }
+  .item:active { background: var(--surface-3); }
+
+  .item-main { min-width: 0; }
+  .item-name {
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.25;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .item-meta {
+    font-size: 11px;
+    color: var(--label-2);
+    margin-top: 2px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .dot.good { background: var(--green); }
+  .dot.warn { background: var(--yellow); }
+  .dot.bad { background: var(--red); }
+  .dot.unknown { background: var(--label-3); }
+
+  .item-margin {
+    font-size: 11px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0;
+    min-width: 36px;
+    text-align: right;
+  }
+  .item-margin.good { color: var(--green); }
+  .item-margin.warn { color: var(--yellow); }
+  .item-margin.bad { color: var(--red); }
+  .item-margin.unknown { color: var(--label-3); }
+
+  .item-price {
+    font-size: 13px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    min-width: 88px;
+    padding: 4px 6px;
+    border-radius: 6px;
+    background: transparent;
+    border: none;
+    color: var(--label);
+    transition: background 0.1s;
+  }
+  .item-price:hover { background: var(--surface-3); }
+  .item-price:focus { background: var(--surface-3); }
+  .item-price.edited { color: var(--accent); }
+  .item-price.consulta {
+    color: var(--label-3);
+    font-style: italic;
+    font-size: 11px;
+    cursor: default;
+  }
+  .item-price.consulta:hover { background: transparent; }
+  .price-reset {
+    display: inline-block;
+    margin-left: 2px;
+    color: var(--accent);
+    cursor: pointer;
+    font-size: 12px;
+    opacity: 0.7;
+    user-select: none;
+  }
+  .price-reset:hover { opacity: 1; }
+
+  .add-btn {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--surface-3);
+    border: none;
+    color: var(--label);
+    font-size: 18px;
+    line-height: 1;
+    font-weight: 300;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .add-btn:hover {
+    background: var(--accent);
+    color: #fff;
+  }
+  .add-btn:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+  }
+
+  /* CART */
+  .cart-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding-bottom: 14px;
+    margin-bottom: 14px;
+  }
+  .cart-header h2 {
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+  .cart-count {
+    font-size: 12px;
+    color: var(--label-2);
+  }
+
+  .empty {
+    text-align: center;
+    padding: 80px 20px;
+    color: var(--label-3);
+  }
+  .empty-icon {
+    font-size: 48px;
+    opacity: 0.4;
+    margin-bottom: 16px;
+    display: block;
+  }
+  .empty-text {
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  .empty-hint {
+    font-size: 12px;
+    color: var(--label-3);
+    margin-top: 10px;
+  }
+
+  .cart-list {
+    background: var(--surface);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .cart-item {
+    padding: 14px;
+    border-bottom: 0.5px solid var(--separator);
+  }
+  .cart-item:last-child { border-bottom: none; }
+
+  .ci-head {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .ci-name {
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.3;
+  }
+  .ci-right {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 3px;
+    min-width: 110px;
+  }
+  .remove-btn {
+    background: none;
+    border: none;
+    color: var(--label-3);
+    cursor: pointer;
+    font-size: 16px;
+    padding: 0;
+    line-height: 1;
+    align-self: flex-end;
+    margin-bottom: 2px;
+  }
+  .remove-btn:hover { color: var(--red); }
+
+  .ci-price-input {
+    font-size: 15px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    background: transparent;
+    border: none;
+    color: var(--label);
+    text-align: right;
+    padding: 2px 4px;
+    border-radius: 4px;
+    width: 105px;
+  }
+  .ci-price-input:hover { background: var(--surface-3); }
+  .ci-price-input:focus { background: var(--surface-3); }
+  .ci-price-input.edited { color: var(--accent); }
+
+  .ci-final {
+    font-size: 11px;
+    color: var(--label-2);
+    font-variant-numeric: tabular-nums;
+  }
+  .ci-margin-tag {
+    font-size: 10.5px;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 100px;
+    letter-spacing: 0;
+  }
+  .ci-margin-tag.good { background: rgba(48, 209, 88, 0.18); color: var(--green); }
+  .ci-margin-tag.warn { background: rgba(255, 214, 10, 0.18); color: var(--yellow); }
+  .ci-margin-tag.bad { background: rgba(255, 69, 58, 0.18); color: var(--red); }
+  .ci-margin-tag.unknown { background: var(--surface-3); color: var(--label-3); }
+
+  .ci-controls {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .stepper {
+    display: inline-flex;
+    background: var(--surface-2);
+    border-radius: 6px;
+    overflow: hidden;
+    align-items: center;
+  }
+  .stepper button {
+    width: 24px;
+    height: 24px;
+    border: none;
+    background: transparent;
+    color: var(--label);
+    cursor: pointer;
+    font-size: 14px;
+    line-height: 1;
+  }
+  .stepper button:hover { background: var(--surface-3); }
+  .stepper .qty {
+    min-width: 44px;
+    text-align: center;
+    padding: 0 4px;
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .mod {
+    font-size: 10.5px;
+    font-weight: 500;
+    padding: 4px 9px;
+    border-radius: 100px;
+    background: var(--surface-2);
+    color: var(--label-2);
+    border: none;
+    cursor: pointer;
+    transition: all 0.1s;
+  }
+  .mod:hover { color: var(--label); }
+  .mod.active.urgencia { background: var(--red); color: #fff; }
+  .mod.active.adaptacao { background: var(--orange); color: #fff; }
+  .mod.active.refacao { background: var(--purple); color: #fff; }
+  .mod.active.grafica { background: var(--green); color: #fff; }
+  .mod.hours-toggle { background: var(--surface-2); }
+  .mod.hours-toggle.has-data { background: rgba(10, 132, 255, 0.2); color: var(--accent); }
+
+  .hours-panel {
+    margin-top: 10px;
+    padding: 12px;
+    background: var(--surface-2);
+    border-radius: var(--radius-sm);
+    display: none;
+  }
+  .hours-panel.open { display: block; }
+  .hours-grid {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 6px 12px;
+    align-items: center;
+  }
+  .hours-grid label {
+    font-size: 11.5px;
+    color: var(--label-2);
+  }
+  .hours-grid input {
+    width: 62px;
+    padding: 4px 7px;
+    background: var(--bg);
+    border: 0.5px solid var(--separator);
+    border-radius: 6px;
+    font-size: 11px;
+    color: var(--label);
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  .hours-grid input:focus { border-color: var(--accent); }
+  .hours-summary {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 0.5px solid var(--separator);
+    display: flex;
+    justify-content: space-between;
+    color: var(--label-2);
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* SUMMARY */
+  .summary-card {
+    margin-top: 20px;
+    background: var(--surface);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .sum-section {
+    padding: 12px 16px;
+    border-bottom: 0.5px solid var(--separator);
+  }
+  .sum-section:last-child { border-bottom: none; }
+  .sum-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    color: var(--label-2);
+    padding: 3px 0;
+    font-variant-numeric: tabular-nums;
+  }
+  .sum-row.total {
+    font-size: 17px;
+    color: var(--label);
+    font-weight: 600;
+    padding-top: 6px;
+  }
+  .sum-row.margin-final {
+    font-size: 14px;
+    font-weight: 600;
+    padding-top: 6px;
+  }
+  .sum-row.margin-final.good { color: var(--green); }
+  .sum-row.margin-final.warn { color: var(--yellow); }
+  .sum-row.margin-final.bad { color: var(--red); }
+  .sum-row.margin-final.unknown { color: var(--label-3); }
+
+  .discount-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 4px 0;
+  }
+  .discount-row label {
+    font-size: 13px;
+    color: var(--label-2);
+    flex: 1;
+  }
+  .discount-row input {
+    width: 52px;
+    padding: 4px 7px;
+    background: var(--surface-2);
+    border: none;
+    border-radius: 6px;
+    font-size: 12px;
+    color: var(--label);
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  .disc-val {
+    font-size: 12px;
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+    min-width: 72px;
+    text-align: right;
+  }
+
+  .sla-info {
+    margin-top: 12px;
+    padding: 12px 14px;
+    background: var(--surface);
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    color: var(--label-2);
+  }
+  .sla-info strong { color: var(--label); font-weight: 600; }
+
+  .actions {
+    margin-top: 14px;
+    display: flex;
+    gap: 8px;
+  }
+  .action-btn {
+    flex: 1;
+    padding: 12px;
+    border: none;
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    color: var(--label);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .action-btn:hover { background: var(--surface-2); }
+  .action-btn.primary { background: var(--accent); color: #fff; }
+  .action-btn.primary:hover { background: #0070e0; }
+
+  .legend {
+    margin-top: 14px;
+    font-size: 11px;
+    color: var(--label-3);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 10px;
+  }
+  .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  /* MODAL */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.6);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    display: none;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 40px 20px;
+    z-index: 100;
+    overflow-y: auto;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--surface);
+    border-radius: 16px;
+    max-width: 520px;
+    width: 100%;
+    padding: 24px;
+    position: relative;
+  }
+  .modal-title {
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    margin-bottom: 4px;
+  }
+  .modal-intro {
+    font-size: 13px;
+    color: var(--label-2);
+    margin-bottom: 18px;
+    line-height: 1.5;
+  }
+  .modal-intro strong { color: var(--label); font-weight: 500; }
+  .modal-close {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    background: var(--surface-2);
+    border: none;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    color: var(--label-2);
+    font-size: 15px;
+    cursor: pointer;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .modal-close:hover { background: var(--surface-3); color: var(--label); }
+
+  .rate-section {
+    margin-bottom: 18px;
+  }
+  .rate-section-title {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--label-2);
+    margin-bottom: 8px;
+    padding: 0 4px;
+  }
+  .rate-list {
+    background: var(--surface-2);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+  }
+  .rate-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 14px;
+    border-bottom: 0.5px solid var(--separator);
+  }
+  .rate-row:last-child { border-bottom: none; }
+  .rate-row label {
+    flex: 1;
+    font-size: 14px;
+  }
+  .rate-row input {
+    width: 80px;
+    padding: 6px 9px;
+    background: var(--bg);
+    border: none;
+    border-radius: 6px;
+    font-size: 13px;
+    color: var(--label);
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  .rate-row input:focus { background: var(--surface-3); }
+  .rate-hint {
+    font-size: 11px;
+    color: var(--label-3);
+    min-width: 26px;
+  }
+  .params-card {
+    background: var(--surface-2);
+    border-radius: var(--radius-sm);
+    padding: 4px 0;
+    margin-bottom: 18px;
+  }
+  .param-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 14px;
+    border-bottom: 0.5px solid var(--separator);
+  }
+  .param-row:last-child { border-bottom: none; }
+  .param-row label {
+    flex: 1;
+    font-size: 14px;
+  }
+  .param-row input {
+    width: 70px;
+    padding: 6px 9px;
+    background: var(--bg);
+    border: none;
+    border-radius: 6px;
+    font-size: 13px;
+    color: var(--label);
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 8px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--surface-3); border-radius: 4px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--label-3); }
+
+  @media print {
+    header, .search-bar, .actions, .mod, .remove-btn, .stepper, .hours-panel, .add-btn { display: none !important; }
+    .wrap { grid-template-columns: 1fr; }
+    .panel { max-height: none; }
+    body { background: #fff; color: #000; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>Orçamento + Margem</h1>
+    <div class="subtitle">Approach · Criação 2026</div>
+  </div>
+  <div class="header-right">
+    <span class="subtitle" id="margin-target-label" style="margin-right:8px;">Alvo: 50%</span>
+    <button class="icon-btn" onclick="openModal()">Rate Card</button>
+  </div>
+</header>
+
+<div class="wrap">
+  <section class="panel">
+    <div class="search-bar">
+      <div class="search-wrap">
+        <input type="text" class="search" id="search" placeholder="Buscar">
+      </div>
+      <div class="chips" id="chips">
+        <button class="chip active" data-cat="all">Todos</button>
+        <button class="chip" data-cat="Campanha">Campanha</button>
+        <button class="chip" data-cat="Conteúdo">Conteúdo</button>
+        <button class="chip" data-cat="Design">Design</button>
+        <button class="chip" data-cat="Vídeo">Vídeo</button>
+        <button class="chip" data-cat="Vinheta (base layout)">Vinheta c/ layout</button>
+        <button class="chip" data-cat="Vinheta (completa)">Vinheta completa</button>
+      </div>
+    </div>
+    <div id="catalog"></div>
+  </section>
+
+  <aside class="panel">
+    <div class="cart-header">
+      <h2>Orçamento</h2>
+      <div class="cart-count" id="count">0 itens</div>
+    </div>
+    <div id="cart-list"></div>
+    <div id="summary-wrap" style="display:none;">
+      <div class="sla-info" id="sla-box"></div>
+      <div class="summary-card">
+        <div class="sum-section">
+          <div class="sum-row"><span>Subtotal</span><span id="subtotal">R$ 0</span></div>
+          <div class="sum-row"><span>Modificadores</span><span id="mods-total">R$ 0</span></div>
+          <div class="discount-row">
+            <label for="discount">Desconto</label>
+            <input type="number" id="discount" value="0" min="0" max="100" step="1">
+            <span style="font-size:11px; color:var(--label-2);">%</span>
+            <span class="disc-val" id="disc-value">−R$ 0</span>
+          </div>
+          <div class="sum-row total"><span>Receita total</span><span id="total">R$ 0</span></div>
+        </div>
+        <div class="sum-section">
+          <div class="sum-row"><span>Custo direto (horas)</span><span id="direct-cost-total">R$ 0</span></div>
+          <div class="sum-row"><span id="overhead-label">Overhead (30%)</span><span id="overhead-total">R$ 0</span></div>
+          <div class="sum-row"><span id="tax-label">Impostos NF (16%)</span><span id="tax-total">R$ 0</span></div>
+          <div class="sum-row" style="padding-top:6px; border-top: 0.5px solid var(--separator); margin-top:4px; color:var(--label);"><span>Custo total</span><span id="cost-total">R$ 0</span></div>
+          <div class="sum-row margin-final" id="margin-row"><span id="margin-label">Margem líquida</span><span id="margin-value">—</span></div>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="action-btn" onclick="window.print()">Imprimir</button>
+        <button class="action-btn primary" onclick="copyBudget(event)">Copiar resumo</button>
+      </div>
+      <div class="legend">
+        <span class="legend-item"><span class="dot good"></span>≥50%</span>
+        <span class="legend-item"><span class="dot warn"></span>30–50%</span>
+        <span class="legend-item"><span class="dot bad"></span>&lt;30%</span>
+      </div>
+    </div>
+    <div class="empty" id="empty">
+      <span class="empty-icon">􁽇</span>
+      <div class="empty-text">Selecione itens do catálogo<br>para montar o orçamento</div>
+      <div class="empty-hint">Configure o Rate Card primeiro</div>
+    </div>
+  </aside>
+</div>
+
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div class="modal-title">Rate Card</div>
+    <div class="modal-intro">
+      Valores <strong>brutos pagos ao PJ</strong> (R$/hora), sem encargos CLT. Overhead e impostos são aplicados depois como parâmetros globais. Mínimo ~R$ 28/h (PJ de R$ 5k/mês), teto R$ 55/h.
+    </div>
+
+    <div class="rate-section">
+      <div class="rate-section-title">Parâmetros globais</div>
+      <div class="params-card">
+        <div class="param-row">
+          <label>Margem alvo</label>
+          <input type="number" id="margin-target" value="50" min="0" max="90" step="5">
+          <span class="rate-hint">%</span>
+        </div>
+        <div class="param-row">
+          <label>Threshold de alerta</label>
+          <input type="number" id="margin-warn" value="30" min="0" max="60" step="5">
+          <span class="rate-hint">%</span>
+        </div>
+        <div class="param-row">
+          <label>Overhead (estrutura, ferramentas, admin)</label>
+          <input type="number" id="overhead-pct" value="30" min="0" max="100" step="5">
+          <span class="rate-hint">%</span>
+        </div>
+        <div class="param-row">
+          <label>Impostos sobre NF</label>
+          <input type="number" id="tax-pct" value="16" min="0" max="40" step="1">
+          <span class="rate-hint">%</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="rate-section">
+      <div class="rate-section-title">Estratégia e Planejamento (PJ bruto)</div>
+      <div class="rate-list">
+        <div class="rate-row"><label>Estrategista</label><input type="number" class="rate-input" data-role="estrat" value="55"><span class="rate-hint">R$/h</span></div>
+        <div class="rate-row"><label>Planejamento</label><input type="number" class="rate-input" data-role="plan" value="40"><span class="rate-hint">R$/h</span></div>
+      </div>
+    </div>
+
+    <div class="rate-section">
+      <div class="rate-section-title">Atendimento e gestão</div>
+      <div class="rate-list">
+        <div class="rate-row"><label>PMO Criativo</label><input type="number" class="rate-input" data-role="pmo" value="55"><span class="rate-hint">R$/h</span></div>
+        <div class="rate-row"><label>Atendimento</label><input type="number" class="rate-input" data-role="atend" value="40"><span class="rate-hint">R$/h</span></div>
+        <div class="rate-row"><label>Coordenadora</label><input type="number" class="rate-input" data-role="coord" value="40"><span class="rate-hint">R$/h</span></div>
+      </div>
+    </div>
+
+    <div class="rate-section">
+      <div class="rate-section-title">Liderança criativa</div>
+      <div class="rate-list">
+        <div class="rate-row"><label>Diretor de Criação</label><input type="number" class="rate-input" data-role="cd" value="55"><span class="rate-hint">R$/h</span></div>
+      </div>
+    </div>
+
+    <div class="rate-section">
+      <div class="rate-section-title">Direção de arte</div>
+      <div class="rate-list">
+        <div class="rate-row"><label>DA Sênior</label><input type="number" class="rate-input" data-role="da_sr" value="40"><span class="rate-hint">R$/h</span></div>
+        <div class="rate-row"><label>DA Pleno</label><input type="number" class="rate-input" data-role="da_pl" value="40"><span class="rate-hint">R$/h</span></div>
+        <div class="rate-row"><label>DA Júnior</label><input type="number" class="rate-input" data-role="da_jr" value="28"><span class="rate-hint">R$/h</span></div>
+      </div>
+    </div>
+
+    <div class="rate-section">
+      <div class="rate-section-title">Redação</div>
+      <div class="rate-list">
+        <div class="rate-row"><label>Redator Sênior</label><input type="number" class="rate-input" data-role="red_sr" value="40"><span class="rate-hint">R$/h</span></div>
+        <div class="rate-row"><label>Redator Pleno</label><input type="number" class="rate-input" data-role="red_pl" value="40"><span class="rate-hint">R$/h</span></div>
+      </div>
+    </div>
+
+    <div class="rate-section">
+      <div class="rate-section-title">Produção</div>
+      <div class="rate-list">
+        <div class="rate-row"><label>Motion / Animação</label><input type="number" class="rate-input" data-role="motion" value="40"><span class="rate-hint">R$/h</span></div>
+      </div>
+    </div>
+
+    <button class="action-btn primary" style="width:100%;" onclick="closeModal()">Salvar</button>
+  </div>
+</div>
+
+<script>
+// ============== DADOS ==============
+const ROLES = [
+  { key: 'cd',     label: 'CD' },
+  { key: 'estrat', label: 'Estrat.' },
+  { key: 'plan',   label: 'Planej.' },
+  { key: 'pmo',    label: 'PMO' },
+  { key: 'atend',  label: 'Atend.' },
+  { key: 'da_sr',  label: 'DA Sr' },
+  { key: 'da_pl',  label: 'DA Pl' },
+  { key: 'da_jr',  label: 'DA Jr' },
+  { key: 'red_sr', label: 'Red Sr' },
+  { key: 'red_pl', label: 'Red Pl' },
+  { key: 'motion', label: 'Motion' },
+  { key: 'coord',  label: 'Coord.' },
+];
+
+let rateCard = { 
+  cd: 55, estrat: 55, plan: 40, pmo: 55, atend: 40,
+  da_sr: 40, da_pl: 40, da_jr: 28,
+  red_sr: 40, red_pl: 40,
+  motion: 40, coord: 40
+};
+let marginTarget = 50;
+let marginWarn = 30;
+let overheadPct = 30;   // % aplicado sobre custo direto de horas
+let taxPct = 16;        // % aplicado sobre receita (NF)
+
+const HOURS_PRESETS = {
+  // CAMPANHAS — integradas mas enxutas
+  "Campanha G":                               { cd: 10, estrat: 8,  plan: 8,  pmo: 8,  atend: 10, da_sr: 20, da_pl: 20, red_sr: 12, red_pl: 10, motion: 6, coord: 12 },
+  "Campanha M":                               { cd: 8,  estrat: 6,  plan: 6,  pmo: 5,  atend: 8,  da_sr: 16, da_pl: 15, red_sr: 10, red_pl: 8,  motion: 4, coord: 10 },
+  "Campanha P":                               { cd: 5,  estrat: 4,  plan: 4,  pmo: 3,  atend: 5,  da_sr: 12, da_pl: 10, red_sr: 7,  red_pl: 6,  coord: 6 },
+  "Campanha PP":                              { cd: 3,  estrat: 3,  plan: 3,  atend: 3,  da_sr: 8,  da_pl: 6,  red_sr: 4,  red_pl: 4,  coord: 4 },
+  "Conceito Criativo":                        { cd: 5,  estrat: 4,  atend: 2,  da_sr: 6,  red_sr: 5, coord: 2 },
+  "KV (Key Visual)":                          { cd: 3,  atend: 1,  da_sr: 10, da_pl: 4,  coord: 2 },
+  "Logotipo":                                 { cd: 4,  atend: 2,  da_sr: 14, da_pl: 4,  coord: 2 },
+  "Identidade Visual":                        { cd: 6,  pmo: 2,  atend: 3,  da_sr: 22, da_pl: 10, coord: 4 },
+  "Projeto Gráfico (até 5 pág da publicação)":{ cd: 2,  atend: 2,  da_sr: 10, da_pl: 10, coord: 2 },
+  // CONTEÚDO — só redação
+  "Apresentação":                             { red_pl: 3, atend: 0.5, coord: 0.5 },
+  "Artigo":                                   { red_pl: 6, red_sr: 1, atend: 1, coord: 0.5 },
+  "Email marketing":                          { red_pl: 3, atend: 0.5, coord: 0.5 },
+  "Lauda de Texto":                           { red_pl: 5, atend: 1, coord: 0.5 },
+  "Peça Simples (Banner, Card, Cartaz, Convite, Post)": { da_pl: 3, da_jr: 2, atend: 0.5, coord: 0.5 },
+  // DESIGN
+  "Banner Digital":                           { da_pl: 5, atend: 0.5, coord: 0.5 },
+  "Apresentação PPT/PDF (Projeto Gráfico)":   { cd: 1,  da_sr: 8,  da_pl: 10, atend: 1,  coord: 2 },
+  "Apresentação PPT/PDF (diagramação até 20 slides)": { da_pl: 12, da_jr: 5,  atend: 1,  coord: 2 },
+  "Apresentação PPT/PDF (diagramação até 50 slides)": { da_pl: 22, da_jr: 10, atend: 2,  coord: 3 },
+  "Post Social (estático)":                   { da_pl: 3, da_jr: 2, atend: 0.5, coord: 0.5 },
+  "Post Social (animado)":                    { da_pl: 2, motion: 4, atend: 0.5, coord: 0.5 },
+  "Post Social (Carrossel estático)":         { da_pl: 4, da_jr: 2, atend: 0.5, coord: 0.5 },
+  "Post Social (Carrossel animado)":          { da_pl: 3, motion: 6, atend: 1, coord: 1 },
+  "Hotsite 1 página (criação)":               { cd: 2,  pmo: 1,  atend: 2,  da_sr: 16, da_pl: 8, coord: 3 },
+  "Infográfico (simples/estático)":           { cd: 1,  atend: 1, da_sr: 6, da_pl: 8, coord: 1 },
+  "Infográfico (complexo/animado)":           { cd: 2,  pmo: 1,  atend: 2, da_sr: 12, da_pl: 8, motion: 10, coord: 2 },
+  "Folder (até 3 dobras)":                    { cd: 1,  atend: 1, da_sr: 6, da_pl: 10, coord: 2 },
+  "E-mail Mkt (html)":                        { da_pl: 7, da_jr: 2, atend: 1, coord: 1 },
+  // VÍDEO
+  "Vídeo (até 30 segundos)":                  { cd: 1,  atend: 1, da_sr: 2, motion: 8, coord: 1 },
+  "Vídeo (31-60 segundos)":                   { cd: 2,  atend: 2, da_sr: 3, motion: 14, coord: 2 },
+  "Vídeo (1-2 minutos)":                      { cd: 2,  pmo: 2, atend: 3, da_sr: 6, motion: 24, coord: 3 },
+  "Vídeo (2-5 minutos)":                      { cd: 4,  pmo: 3, atend: 4, da_sr: 10, motion: 42, coord: 5 },
+};
+
+const CATALOG = [
+  { cat: "Campanha", name: "Campanha G", per: "campanha", sla: 35, price: 54080, obs: "estratégia + conceito criativo + kv + 40 créditos" },
+  { cat: "Campanha", name: "Campanha M", per: "campanha", sla: 30, price: 41600, obs: "estratégia + conceito criativo + kv + 30 créditos" },
+  { cat: "Campanha", name: "Campanha P", per: "campanha", sla: 25, price: 29250, obs: "estratégia + conceito criativo + kv + 20 créditos" },
+  { cat: "Campanha", name: "Campanha PP", per: "campanha", sla: 20, price: 16250, obs: "estratégia + conceito criativo + kv + 12 créditos" },
+  { cat: "Campanha", name: "Conceito Criativo", per: "campanha", sla: 6, price: 12000 },
+  { cat: "Campanha", name: "KV (Key Visual)", per: "campanha", sla: 6, price: 10800 },
+  { cat: "Campanha", name: "Logotipo", per: "projeto", sla: 7, price: 12500 },
+  { cat: "Campanha", name: "Identidade Visual", per: "projeto", sla: 12, price: 21507.2 },
+  { cat: "Campanha", name: "Projeto Gráfico (até 5 pág da publicação)", per: "publicação", sla: 6, price: 15000 },
+  { cat: "Conteúdo", name: "Anúncio (até 1 página)", per: "peça", sla: 2, price: 4700 },
+  { cat: "Conteúdo", name: "Apresentação", per: "slide", sla: 1, price: 3400 },
+  { cat: "Conteúdo", name: "Artigo", per: "peça", sla: 2, price: 4700 },
+  { cat: "Conteúdo", name: "Case", per: "projeto", sla: 5, price: 8800 },
+  { cat: "Conteúdo", name: "Comunicado simples", per: "lauda", sla: 2, price: 4700 },
+  { cat: "Conteúdo", name: "Email marketing", per: "peça", sla: 1, price: 3400 },
+  { cat: "Conteúdo", name: "Hotsite / Landing Page", per: "projeto", sla: 5, price: 8800 },
+  { cat: "Conteúdo", name: "Lauda de Texto", per: "lauda", sla: 2, price: 4700 },
+  { cat: "Conteúdo", name: "Lauda de Tradução", per: "lauda", sla: null, price: 300 },
+  { cat: "Conteúdo", name: "Newsletter", per: "peça", sla: 2, price: 4700 },
+  { cat: "Conteúdo", name: "Publicação - Livro / Catálogo / E-book / Revista", per: "projeto", sla: null, price: null },
+  { cat: "Conteúdo", name: "Roteiro de entrevista", per: "roteiro", sla: 2, price: 4700 },
+  { cat: "Conteúdo", name: "Roteiro para vídeos (até 30s)", per: "vídeo", sla: 1, price: 3400 },
+  { cat: "Conteúdo", name: "Roteiro para vídeos (31-60s)", per: "vídeo", sla: 2, price: 4700 },
+  { cat: "Conteúdo", name: "Roteiro para vídeos (1-2 min)", per: "vídeo", sla: 3, price: 6100 },
+  { cat: "Conteúdo", name: "Roteiro para vídeos (2-5 min)", per: "vídeo", sla: 4, price: 7450 },
+  { cat: "Conteúdo", name: "Roteiro para vídeos (+5 min)", per: "vídeo", sla: null, price: null },
+  { cat: "Conteúdo", name: "Roteiro Adaptado", per: "peça", sla: 2, price: 4700 },
+  { cat: "Conteúdo", name: "Peça Simples (Banner, Card, Cartaz, Convite, Post)", per: "peça", sla: 1, price: 3400 },
+  { cat: "Conteúdo", name: "Revisão ortográfica de Português", per: "lauda", sla: 1, price: 3400 },
+  { cat: "Design", name: "Adesivo simples", per: "peça", sla: 2, price: 4300 },
+  { cat: "Design", name: "Ambientação", per: "espaço", sla: null, price: null },
+  { cat: "Design", name: "Anúncio (página inteira)", per: "peça", sla: 4, price: 6700 },
+  { cat: "Design", name: "Anúncio (1/2 página)", per: "peça", sla: 3, price: 5400 },
+  { cat: "Design", name: "Anúncio (1/4 página)", per: "peça", sla: 2, price: 4300 },
+  { cat: "Design", name: "Aplicação de Logo", per: "peça", sla: 1, price: 3250 },
+  { cat: "Design", name: "Apresentação PPT/PDF (Projeto Gráfico)", per: "projeto", sla: 5, price: 8500 },
+  { cat: "Design", name: "Apresentação PPT/PDF (diagramação até 20 slides)", per: "projeto", sla: 5, price: 7800 },
+  { cat: "Design", name: "Apresentação PPT/PDF (diagramação até 50 slides)", per: "projeto", sla: 8, price: 11500 },
+  { cat: "Design", name: "Apresentação PPT/PDF (diagramação +50 slides)", per: "projeto", sla: null, price: null },
+  { cat: "Design", name: "Apresentação PPT animado (diagramação)", per: "slide", sla: null, price: null },
+  { cat: "Design", name: "Assistente Virtual (Avatar digital)", per: "projeto", sla: null, price: null },
+  { cat: "Design", name: "Backdrop", per: "peça", sla: 3, price: 5400 },
+  { cat: "Design", name: "Banner Digital", per: "peça", sla: 2, price: 3800 },
+  { cat: "Design", name: "Banner / Totem Impresso", per: "peça", sla: 3, price: 5400 },
+  { cat: "Design", name: "Bloco impresso", per: "peça", sla: 3, price: 5200 },
+  { cat: "Design", name: "Brinde (criação)", per: "peça", sla: 4, price: 4000 },
+  { cat: "Design", name: "Card WhatsApp", per: "peça", sla: 2, price: 3200 },
+  { cat: "Design", name: "Carta para Press Kit", per: "peça", sla: 2, price: 2800 },
+  { cat: "Design", name: "Cartaz / Flyer / Folheto (frente)", per: "peça", sla: 2, price: 4300 },
+  { cat: "Design", name: "Cartaz / Flyer / Folheto (frente/verso)", per: "peça", sla: 3, price: 5200 },
+  { cat: "Design", name: "Convite (digital)", per: "peça", sla: 2, price: 3500 },
+  { cat: "Design", name: "Convite (impresso)", per: "peça", sla: 2, price: 3500 },
+  { cat: "Design", name: "E-mail Mkt (simples)", per: "peça", sla: 2, price: 4300 },
+  { cat: "Design", name: "E-mail Mkt (html)", per: "peça", sla: 3, price: 5400 },
+  { cat: "Design", name: "Embalagem", per: "projeto", sla: null, price: null },
+  { cat: "Design", name: "Folder (até 3 dobras)", per: "peça", sla: 5, price: 7800 },
+  { cat: "Design", name: "Hotsite 1 página (criação)", per: "projeto", sla: 10, price: 13600 },
+  { cat: "Design", name: "Hotsite 1 página (programação)", per: "projeto", sla: null, price: null },
+  { cat: "Design", name: "GIF ou Sticker WhatsApp", per: "peça", sla: 2, price: 4300 },
+  { cat: "Design", name: "Ilustração", per: "projeto", sla: null, price: null },
+  { cat: "Design", name: "Infográfico (simples/estático)", per: "peça", sla: 5, price: 7800 },
+  { cat: "Design", name: "Infográfico (complexo/animado)", per: "peça", sla: 10, price: 15900 },
+  { cat: "Design", name: "Mobile / Wobbler", per: "peça", sla: 3, price: 5400 },
+  { cat: "Design", name: "Newsletter (criação)", per: "peça", sla: 7, price: 10100 },
+  { cat: "Design", name: "Newsletter (diagramação)", per: "peça", sla: 2, price: 4300 },
+  { cat: "Design", name: "Papelaria", per: "projeto", sla: null, price: null },
+  { cat: "Design", name: "Post Social (estático)", per: "peça", sla: 2, price: 3100 },
+  { cat: "Design", name: "Post Social (animado)", per: "peça", sla: 3, price: 4400 },
+  { cat: "Design", name: "Post Social (Carrossel estático)", per: "peça", sla: 3, price: 3900 },
+  { cat: "Design", name: "Post Social (Carrossel animado)", per: "peça", sla: 4, price: 5400 },
+  { cat: "Design", name: "Press Kit (complexo)", per: "projeto", sla: 7, price: 9200 },
+  { cat: "Design", name: "Press Kit (simples)", per: "projeto", sla: 4, price: 5800 },
+  { cat: "Design", name: "Publicação - Livro/Catálogo/E-book (projeto gráfico)", per: "peça", sla: 5, price: 6400 },
+  { cat: "Design", name: "Publicação - Livro/Catálogo/E-book (diag. até 20 pág)", per: "página", sla: 5, price: 7800 },
+  { cat: "Design", name: "Publicação - Livro/Catálogo/E-book (diag. até 50 pág)", per: "página", sla: 8, price: 11500 },
+  { cat: "Design", name: "Publicação - Livro/Catálogo/E-book (diag. +50 pág)", per: "página", sla: null, price: null },
+  { cat: "Design", name: "Reels", per: "peça", sla: 3, price: 4000 },
+  { cat: "Design", name: "Tag (etiqueta)", per: "peça", sla: 2, price: 3100 },
+  { cat: "Design", name: "Tela de Fundo Online (Teams/Zoom/Meet)", per: "peça", sla: 2, price: 3100 },
+  { cat: "Design", name: "TV Corporativa (tela estática)", per: "peça", sla: 2, price: 3100 },
+  { cat: "Design", name: "TV Corporativa (tela animada)", per: "peça", sla: 3, price: 5200 },
+  { cat: "Vídeo", name: "Storyboard (vídeos complexos)", per: "layout", sla: 2, price: null, obs: "40% do total" },
+  { cat: "Vídeo", name: "Vídeo (até 30 segundos)", per: "vídeo", sla: 1, price: 3400 },
+  { cat: "Vídeo", name: "Vídeo (31-60 segundos)", per: "vídeo", sla: 2, price: 4700 },
+  { cat: "Vídeo", name: "Vídeo (1-2 minutos)", per: "vídeo", sla: 5, price: 8900 },
+  { cat: "Vídeo", name: "Vídeo (2-5 minutos)", per: "vídeo", sla: 10, price: 15900 },
+  { cat: "Vídeo", name: "Vídeo (+5 minutos)", per: "vídeo", sla: null, price: null },
+  { cat: "Vinheta (base layout)", name: "Vinheta c/ layout até 30s", per: "vídeo", sla: 1, price: 2800 },
+  { cat: "Vinheta (base layout)", name: "Vinheta c/ layout 31-60s", per: "vídeo", sla: 1, price: 3400 },
+  { cat: "Vinheta (base layout)", name: "Vinheta c/ layout 1-2 min", per: "vídeo", sla: 3, price: 4600 },
+  { cat: "Vinheta (base layout)", name: "Vinheta c/ layout 2-5 min", per: "vídeo", sla: 5, price: 7800 },
+  { cat: "Vinheta (completa)", name: "Criação + produção vinheta até 30s", per: "vídeo", sla: 2, price: 3400 },
+  { cat: "Vinheta (completa)", name: "Criação + produção vinheta 31-60s", per: "vídeo", sla: 3, price: 4800 },
+  { cat: "Vinheta (completa)", name: "Criação + produção vinheta 1-2 min", per: "vídeo", sla: 5, price: 7800 },
+  { cat: "Vinheta (completa)", name: "Criação + produção vinheta 2-5 min", per: "vídeo", sla: 7, price: 11700 },
+];
+
+// ============== STATE ==============
+let cart = [];
+let activeCategory = "all";
+let searchQuery = "";
+let PRICE_OVERRIDES = {};
+
+// ============== UTIL ==============
+const fmt = (v) => v == null ? "sob consulta" : "R$ " + v.toLocaleString('pt-BR', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+
+function getEffectivePrice(item) {
+  if (PRICE_OVERRIDES[item.name] != null) return PRICE_OVERRIDES[item.name];
+  return item.price;
+}
+function getPresetHours(name) { return HOURS_PRESETS[name] || null; }
+function calcCostFromHours(hours) {
+  if (!hours) return 0;
+  let cost = 0;
+  for (const [role, h] of Object.entries(hours)) cost += (h || 0) * (rateCard[role] || 0);
+  return cost;
+}
+function totalHours(hours) {
+  if (!hours) return 0;
+  return Object.values(hours).reduce((a, b) => a + (b || 0), 0);
+}
+function classifyMargin(p) {
+  if (p == null) return 'unknown';
+  if (p >= marginTarget) return 'good';
+  if (p >= marginWarn) return 'warn';
+  return 'bad';
+}
+
+// ============== PRICE EDITING ==============
+function commitCatalogPrice(idx, input) {
+  const item = CATALOG[idx];
+  const raw = input.value.replace(/[^\d,.-]/g, '').replace(',', '.');
+  const val = parseFloat(raw);
+  if (isNaN(val) || val <= 0) {
+    input.value = fmt(getEffectivePrice(item));
+    return;
+  }
+  if (val === item.price) delete PRICE_OVERRIDES[item.name];
+  else PRICE_OVERRIDES[item.name] = val;
+  renderCatalog();
+  renderCart();
+}
+function resetPrice(itemName) {
+  delete PRICE_OVERRIDES[itemName];
+  renderCatalog();
+  renderCart();
+}
+function updateCartItemPrice(id, input) {
+  const item = cart.find(i => i.id === id);
+  if (!item) return;
+  const raw = input.value.replace(/[^\d,.-]/g, '').replace(',', '.');
+  const val = parseFloat(raw);
+  if (isNaN(val) || val < 0) { input.value = fmt(item.price); return; }
+  item.price = val;
+  renderCart();
+}
+
+// ============== RENDER CATÁLOGO ==============
+function renderCatalog() {
+  const container = document.getElementById('catalog');
+  const q = searchQuery.toLowerCase();
+  const filtered = CATALOG.filter(item => {
+    const catMatch = activeCategory === "all" || item.cat === activeCategory;
+    const searchMatch = !q || item.name.toLowerCase().includes(q) || (item.obs || '').toLowerCase().includes(q);
+    return catMatch && searchMatch;
+  });
+
+  const grouped = {};
+  filtered.forEach(i => { (grouped[i.cat] = grouped[i.cat] || []).push(i); });
+
+  if (filtered.length === 0) {
+    container.innerHTML = '<div class="empty" style="padding:40px 20px;"><div class="empty-text">Nenhum resultado</div></div>';
+    return;
+  }
+
+  container.innerHTML = Object.entries(grouped).map(([cat, items]) => `
+    <div class="category">
+      <div class="cat-title"><span>${cat}</span><span>${items.length}</span></div>
+      <div class="cat-list">
+      ${items.map(item => {
+        const globalIdx = CATALOG.indexOf(item);
+        const effectivePrice = getEffectivePrice(item);
+        const hasPrice = effectivePrice != null;
+        const preset = getPresetHours(item.name);
+        const isEdited = PRICE_OVERRIDES[item.name] != null;
+        let marginCls = 'unknown', marginLabel = '—';
+        if (hasPrice && preset) {
+          const directCost = calcCostFromHours(preset);
+          const loadedCost = directCost * (1 + overheadPct / 100);
+          const tax = effectivePrice * (taxPct / 100);
+          const totalCost = loadedCost + tax;
+          const marginPct = effectivePrice > 0 ? ((effectivePrice - totalCost) / effectivePrice) * 100 : 0;
+          marginCls = classifyMargin(marginPct);
+          marginLabel = marginPct.toFixed(0) + '%';
+        }
+        return `
+        <div class="item">
+          <div class="item-main" onclick="addToCart(${globalIdx})">
+            <div class="item-name">${item.name}</div>
+            <div class="item-meta">
+              <span class="dot ${marginCls}"></span>
+              ${item.per} · SLA ${item.sla != null ? item.sla + 'd' : '—'}${preset ? ' · ' + totalHours(preset) + 'h' : ''}${isEdited ? ' · custom' : ''}
+            </div>
+          </div>
+          <div class="item-margin ${marginCls}">${marginLabel}</div>
+          ${hasPrice 
+            ? `<input type="text" class="item-price ${isEdited ? 'edited' : ''}" value="${fmt(effectivePrice)}"
+                onfocus="this.value=this.value.replace(/[^\\d,.-]/g,'').replace(',','.'); this.select();"
+                onblur="commitCatalogPrice(${globalIdx}, this)"
+                onkeydown="if(event.key==='Enter') this.blur(); if(event.key==='Escape'){this.value=fmt(getEffectivePrice(CATALOG[${globalIdx}])); this.blur();}">${isEdited ? `<span class="price-reset" onclick="resetPrice('${item.name.replace(/'/g, "\\'")}')" title="Resetar">↺</span>` : ''}`
+            : `<div class="item-price consulta">sob consulta</div>`
+          }
+          <button class="add-btn" ${!hasPrice ? 'disabled' : ''} onclick="addToCart(${globalIdx})">+</button>
+        </div>
+      `}).join('')}
+      </div>
+    </div>
+  `).join('');
+}
+
+// ============== CART ==============
+function addToCart(catalogIdx) {
+  const item = CATALOG[catalogIdx];
+  const effectivePrice = getEffectivePrice(item);
+  if (effectivePrice == null) {
+    alert('Item sob consulta. Defina um preço customizado primeiro.');
+    return;
+  }
+  const preset = getPresetHours(item.name);
+  cart.push({
+    ...item,
+    price: effectivePrice,
+    basePrice: item.price,
+    id: Date.now() + Math.random(),
+    qty: 1,
+    mods: { urgencia: false, adaptacao: false, refacao: false, grafica: false },
+    hours: preset ? { ...preset } : {},
+    hoursOpen: false,
+  });
+  renderCart();
+}
+function removeFromCart(id) { cart = cart.filter(i => i.id !== id); renderCart(); }
+function updateQty(id, delta) {
+  const item = cart.find(i => i.id === id);
+  if (!item) return;
+  item.qty = Math.max(1, item.qty + delta);
+  renderCart();
+}
+function toggleMod(id, mod) {
+  const item = cart.find(i => i.id === id);
+  if (!item) return;
+  item.mods[mod] = !item.mods[mod];
+  renderCart();
+}
+function toggleHoursPanel(id) {
+  const item = cart.find(i => i.id === id);
+  if (!item) return;
+  item.hoursOpen = !item.hoursOpen;
+  renderCart();
+}
+function updateHours(id, role, value) {
+  const item = cart.find(i => i.id === id);
+  if (!item) return;
+  const num = parseFloat(value) || 0;
+  if (num === 0) delete item.hours[role];
+  else item.hours[role] = num;
+  renderCart();
+}
+
+function calcItemPrice(item) {
+  let base = item.price * item.qty;
+  let final = base;
+  if (item.mods.adaptacao) final = base * 0.5;
+  if (item.mods.urgencia) final *= 1.3;
+  if (item.mods.refacao) final *= 1.3;
+  if (item.mods.grafica) final *= 1.2;
+  return { base, final };
+}
+function calcItemCost(item) {
+  const perUnit = calcCostFromHours(item.hours);
+  let mult = 1;
+  if (item.mods.adaptacao) mult *= 0.7;
+  if (item.mods.refacao) mult *= 1.3;
+  const directCost = perUnit * item.qty * mult;
+  return directCost * (1 + overheadPct / 100);
+}
+
+function renderCart() {
+  const list = document.getElementById('cart-list');
+  const empty = document.getElementById('empty');
+  const summary = document.getElementById('summary-wrap');
+  const count = document.getElementById('count');
+
+  count.textContent = cart.length + (cart.length === 1 ? ' item' : ' itens');
+
+  if (cart.length === 0) {
+    list.innerHTML = '';
+    empty.style.display = 'block';
+    summary.style.display = 'none';
+    return;
+  }
+  empty.style.display = 'none';
+  summary.style.display = 'block';
+
+  list.innerHTML = '<div class="cart-list">' + cart.map(item => {
+    const { base, final } = calcItemPrice(item);
+    const cost = calcItemCost(item);
+    const hasHours = Object.values(item.hours).some(v => v);
+    const tax = final * (taxPct / 100);
+    const totalCostWithTax = cost + tax;
+    const marginPct = (hasHours && final > 0) ? ((final - totalCostWithTax) / final) * 100 : null;
+    const marginCls = classifyMargin(marginPct);
+    const hasMods = Object.values(item.mods).some(v => v);
+    const priceChanged = item.price !== item.basePrice;
+
+    const roleRows = ROLES.map(r => `
+      <label>${r.label} <span style="color:var(--label-3);">R$${rateCard[r.key]}</span></label>
+      <input type="number" min="0" step="0.5" value="${item.hours[r.key] || ''}" placeholder="0" 
+             onchange="updateHours(${item.id}, '${r.key}', this.value)">
+    `).join('');
+
+    return `
+    <div class="cart-item">
+      <div class="ci-head">
+        <div>
+          <div class="ci-name">${item.name}</div>
+          <div class="ci-margin-tag ${marginCls}" style="margin-top:4px; display:inline-block;">
+            ${marginPct != null ? `Margem ${marginPct.toFixed(0)}%` : 'sem ficha'}
+          </div>
+        </div>
+        <div class="ci-right">
+          <button class="remove-btn" onclick="removeFromCart(${item.id})">✕</button>
+          <input type="text" class="ci-price-input ${priceChanged ? 'edited' : ''}" value="${fmt(item.price)}"
+                 onfocus="this.value=this.value.replace(/[^\\d,.-]/g,'').replace(',','.'); this.select();"
+                 onblur="updateCartItemPrice(${item.id}, this)"
+                 onkeydown="if(event.key==='Enter') this.blur();">
+          ${item.qty > 1 || hasMods ? `<div class="ci-final">Total ${fmt(final)}</div>` : ''}
+        </div>
+      </div>
+      <div class="ci-controls">
+        <div class="stepper">
+          <button onclick="updateQty(${item.id}, -1)">−</button>
+          <span class="qty">${item.qty} ${item.per}${item.qty > 1 ? 's' : ''}</span>
+          <button onclick="updateQty(${item.id}, 1)">+</button>
+        </div>
+        <button class="mod urgencia ${item.mods.urgencia ? 'active' : ''}" onclick="toggleMod(${item.id}, 'urgencia')">Urg</button>
+        <button class="mod adaptacao ${item.mods.adaptacao ? 'active' : ''}" onclick="toggleMod(${item.id}, 'adaptacao')">Adapt</button>
+        <button class="mod refacao ${item.mods.refacao ? 'active' : ''}" onclick="toggleMod(${item.id}, 'refacao')">Ref</button>
+        <button class="mod grafica ${item.mods.grafica ? 'active' : ''}" onclick="toggleMod(${item.id}, 'grafica')">Gráf</button>
+        <button class="mod hours-toggle ${hasHours ? 'has-data' : ''}" onclick="toggleHoursPanel(${item.id})">
+          ${hasHours ? '⏱ ' + totalHours(item.hours) * item.qty + 'h' : '+ Horas'}
+        </button>
+      </div>
+      <div class="hours-panel ${item.hoursOpen ? 'open' : ''}">
+        <div class="hours-grid">${roleRows}</div>
+        <div class="hours-summary">
+          <span>${totalHours(item.hours)}h × ${item.qty} = ${totalHours(item.hours) * item.qty}h</span>
+          <span>Custo: ${fmt(cost)}</span>
+        </div>
+      </div>
+    </div>
+  `}).join('') + '</div>';
+
+  // Totais
+  let subtotal = 0, modsTotal = 0, maxSla = 0, directCostTotal = 0, itemsWithoutHours = 0;
+  cart.forEach(i => {
+    const { base, final } = calcItemPrice(i);
+    subtotal += base;
+    modsTotal += (final - base);
+    // custo direto cru (sem overhead)
+    const perUnit = calcCostFromHours(i.hours);
+    let mult = 1;
+    if (i.mods.adaptacao) mult *= 0.7;
+    if (i.mods.refacao) mult *= 1.3;
+    directCostTotal += perUnit * i.qty * mult;
+    if (!Object.values(i.hours).some(v => v)) itemsWithoutHours++;
+    if (i.sla != null) maxSla = Math.max(maxSla, i.sla);
+  });
+
+  const discount = parseFloat(document.getElementById('discount').value) || 0;
+  const preDiscount = subtotal + modsTotal;
+  const discountValue = preDiscount * (discount / 100);
+  const total = preDiscount - discountValue;
+  const overheadTotal = directCostTotal * (overheadPct / 100);
+  const taxTotal = total * (taxPct / 100);
+  const costTotal = directCostTotal + overheadTotal + taxTotal;
+
+  document.getElementById('subtotal').textContent = fmt(subtotal);
+  const modsEl = document.getElementById('mods-total');
+  modsEl.textContent = (modsTotal >= 0 ? '+' : '−') + fmt(Math.abs(modsTotal));
+  modsEl.style.color = modsTotal < 0 ? 'var(--green)' : 'var(--label-2)';
+  document.getElementById('disc-value').textContent = '−' + fmt(discountValue);
+  document.getElementById('total').textContent = fmt(total);
+  document.getElementById('direct-cost-total').textContent = fmt(directCostTotal);
+  document.getElementById('overhead-label').textContent = `Overhead (${overheadPct}%)`;
+  document.getElementById('overhead-total').textContent = fmt(overheadTotal);
+  document.getElementById('tax-label').textContent = `Impostos NF (${taxPct}%)`;
+  document.getElementById('tax-total').textContent = fmt(taxTotal);
+  document.getElementById('cost-total').textContent = fmt(costTotal);
+
+  const marginRow = document.getElementById('margin-row');
+  const marginLbl = document.getElementById('margin-label');
+  const marginVal = document.getElementById('margin-value');
+  marginRow.classList.remove('good', 'warn', 'bad', 'unknown');
+
+  if (directCostTotal === 0 || itemsWithoutHours === cart.length) {
+    marginRow.classList.add('unknown');
+    marginLbl.textContent = 'Margem · preencha horas';
+    marginVal.textContent = '—';
+  } else {
+    const marginPct = ((total - costTotal) / total) * 100;
+    const marginValue = total - costTotal;
+    marginRow.classList.add(classifyMargin(marginPct));
+    const warning = itemsWithoutHours > 0 ? ` · ${itemsWithoutHours} sem ficha` : '';
+    marginLbl.textContent = `Margem líquida${warning}`;
+    marginVal.textContent = `${fmt(marginValue)} · ${marginPct.toFixed(0)}%`;
+  }
+
+  const slaBox = document.getElementById('sla-box');
+  const itensSemSla = cart.filter(i => i.sla == null).length;
+  slaBox.innerHTML = `<strong>SLA ${maxSla} dias úteis</strong> · maior prazo entre os itens${itensSemSla ? ` · ${itensSemSla} sob consulta` : ''}`;
+}
+
+function copyBudget(event) {
+  let text = 'ORÇAMENTO · APPROACH CRIAÇÃO 2026\n━━━━━━━━━━━━━━━━━━━━━━━━━\n\n';
+  cart.forEach(item => {
+    const { final } = calcItemPrice(item);
+    const cost = calcItemCost(item);
+    const mods = Object.entries(item.mods).filter(([,v]) => v).map(([k]) => k).join(', ');
+    const hasHours = Object.values(item.hours).some(v => v);
+    text += `• ${item.name} (${item.qty} ${item.per}${item.qty > 1 ? 's' : ''})\n`;
+    text += `  ${fmt(final)}${mods ? ` · ${mods}` : ''}`;
+    if (hasHours) {
+      const marginPct = ((final - cost) / final) * 100;
+      text += ` · custo ${fmt(cost)} · margem ${marginPct.toFixed(0)}%`;
+    }
+    text += '\n';
+  });
+  let subtotal = 0, modsTotal = 0, maxSla = 0, costTotal = 0;
+  cart.forEach(i => {
+    const { base, final } = calcItemPrice(i);
+    subtotal += base; modsTotal += (final - base); costTotal += calcItemCost(i);
+    if (i.sla != null) maxSla = Math.max(maxSla, i.sla);
+  });
+  const discount = parseFloat(document.getElementById('discount').value) || 0;
+  const preDiscount = subtotal + modsTotal;
+  const total = preDiscount * (1 - discount / 100);
+  const marginPct = total > 0 ? ((total - costTotal) / total) * 100 : 0;
+  text += `\n━━━━━━━━━━━━━━━━━━━━━━━━━\n`;
+  text += `Subtotal       ${fmt(subtotal)}\n`;
+  text += `Modificadores  ${fmt(modsTotal)}\n`;
+  if (discount) text += `Desconto       ${discount}% (−${fmt(preDiscount * discount / 100)})\n`;
+  text += `Receita        ${fmt(total)}\n`;
+  text += `Custo direto   ${fmt(costTotal)}\n`;
+  text += `Margem         ${fmt(total - costTotal)} · ${marginPct.toFixed(0)}%\n`;
+  text += `SLA            ${maxSla} dias úteis\n`;
+
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = event.target;
+    const original = btn.textContent;
+    btn.textContent = '✓ Copiado';
+    setTimeout(() => btn.textContent = original, 1500);
+  });
+}
+
+// ============== MODAL ==============
+function openModal() { document.getElementById('modal').classList.add('open'); }
+function closeModal() {
+  document.querySelectorAll('.rate-input').forEach(el => {
+    rateCard[el.dataset.role] = parseFloat(el.value) || 0;
+  });
+  marginTarget = parseFloat(document.getElementById('margin-target').value) || 50;
+  marginWarn = parseFloat(document.getElementById('margin-warn').value) || 30;
+  overheadPct = parseFloat(document.getElementById('overhead-pct').value) || 0;
+  taxPct = parseFloat(document.getElementById('tax-pct').value) || 0;
+  document.getElementById('margin-target-label').textContent = `Alvo: ${marginTarget}%`;
+  document.getElementById('modal').classList.remove('open');
+  renderCatalog();
+  renderCart();
+}
+
+// ============== EVENTS ==============
+document.getElementById('search').addEventListener('input', e => {
+  searchQuery = e.target.value;
+  renderCatalog();
+});
+document.getElementById('chips').addEventListener('click', e => {
+  if (e.target.classList.contains('chip')) {
+    document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+    e.target.classList.add('active');
+    activeCategory = e.target.dataset.cat;
+    renderCatalog();
+  }
+});
+document.getElementById('discount').addEventListener('input', renderCart);
+document.getElementById('modal').addEventListener('click', e => {
+  if (e.target.id === 'modal') closeModal();
+});
+
+renderCatalog();
+renderCart();
+</script>
+</body>
+</html>
